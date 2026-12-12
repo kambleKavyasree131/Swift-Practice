@@ -11,8 +11,21 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "MyTool", "target-membership": [ "MyTool" ] },
     {
+      "kind": "folder",
+      "path": "MyTool",
+      "target-membership": [
+        "MyTool",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "MyTool",
+          "exclusions": [
+            "Untitled.swift",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
