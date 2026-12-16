@@ -26,7 +26,7 @@ let bank = AccountManager()
             continue
         }
         print("Select account type:")
-        print("1. Savings Account")
+        print("1.Savings Account")
         print("2.Current Account")
         
         guard let type = Int(readLine() ?? "") else {
@@ -117,6 +117,17 @@ let bank = AccountManager()
     case 7:
         isRunning = false
         print("Thank you for using our banking application!")
+    case 8:
+        print("Enter account number:")
+        guard let number = Int(readLine() ?? "") else {
+            print("Invalid Account Number!")
+            continue
+        }
+        if let account = bank.findAccount(number){
+            account.displayTransactionHistory()
+        }else {
+            print("Account not found")
+        }
     default:
         print("Invalid choice!")
     }

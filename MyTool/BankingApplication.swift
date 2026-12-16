@@ -7,12 +7,26 @@ enum BankingError: Error {
     case insufficientBalance
     case accountAlreadyExists
     case sameAccountTransfer
+    case minimumBalanceNotMaintained
 }
+// Account Type
 enum AccountType {
     case savings
     case current
 }
 let type = AccountType.savings
+// Transaction Type
+enum TransactionType {
+    case deposit
+    case withdrawal
+    case transfer
+}
+struct Transaction {
+    let id: UUID
+    let type: TransactionType
+    let amount: Double
+    let date: Date
+}
 
 // 2. Protocol describing account behavior
 protocol AccountOperations {
@@ -25,6 +39,7 @@ class BankAccount: AccountOperations {
     let accountNumber: Int
     let accountHolder: String
     private(set) var balance: Double
+    private(set) var transactionHistory : [Transaction] = []
     var overdraftLimit: Double{
         0
     }
@@ -39,6 +54,12 @@ func deposit(_ amount: Double) throws {
         throw BankingError.invalidAmount
     }
     balance += amount
+    transactionHistory.append( Transaction (id: UUID() ,
+                                            type: .deposit,
+                                            amount: amount,
+                                            date: Date()
+                                           )
+                                )
 }
 func withdraw(_ amount: Double) throws {
     guard amount > 0 else {
@@ -48,6 +69,30 @@ func withdraw(_ amount: Double) throws {
         throw BankingError.insufficientBalance
     }
     balance -= amount
+    
+    transactionHistory.append(Transaction (id: UUID(),
+                                           type: .withdrawal,
+                                           amount: amount,
+                                           date: Date())
+                              )
+}
+func displayTransactionHistory() {
+        print("\n-----Transaction History-------")
+    if transactionHistory.isEmpty {
+        print("No transactions found.")
+        return
+    }
+    let formatter = DateFormatter()
+    formatter.dateFormat = "dd-MM-yyyy HH:mm:ss"
+    
+    for transaction in transactionHistory {
+        print("Transaction ID: \(transaction.id)")
+        print("Type: \(transaction.type)")
+        print("Amount: \(transaction.amount.currency)")
+        print("Date: \(formatter.string(from:transaction.date))")
+        
+        print("------------------------")
+    }
 }
 func displayDetails() {
     print("--------------------------------")
@@ -62,16 +107,16 @@ func displayDetails() {
 }
 class SavingsAccount: BankAccount {
     let interestRate: Double
-    let minimumBAlance:Double
+    let minimumBalance:Double
     
     init(accountNumber: Int,
          accontHolder: String,
          balance: Double,
          interestRate: Double,
-         minimumBAlance: Double) {
+         minimumBalance: Double) {
         
         self.interestRate = interestRate
-        self.minimumBAlance = minimumBAlance
+        self.minimumBalance = minimumBalance
         
         super.init(accountNumber: accountNumber,
                    accountHolder: accontHolder,
@@ -81,15 +126,15 @@ class SavingsAccount: BankAccount {
         guard amount > 0 else {
             throw BankingError.invalidAmount
         }
-        guard balance - amount >= minimumBAlance else {
-            throw BankingError.insufficientBalance
+        guard balance - amount >= minimumBalance else {
+            throw BankingError.minimumBalanceNotMaintained
         }
         try super.withdraw(amount)
     }
     override func displayDetails() {
         print("Account Type: Savings")
         print("Interest Rate: \(interestRate)%")
-        print("Minimum BAlance: \(minimumBAlance.currency)")
+        print("Minimum Balance: \(minimumBalance.currency)")
     }
 }
 class CurrentAccount: BankAccount {
@@ -141,11 +186,11 @@ class AccountManager {
             guard initialDeposit >= 1000 else {
                 throw BankingError.invalidAmount
             }
-            account = SavingsAccount(accountNumber: accountNumber,
+            account = SavingsAccount (accountNumber: accountNumber,
                                      accontHolder: name,
                                      balance: initialDeposit,
                                      interestRate: 4.0,
-                                     minimumBAlance: 1000 )
+                                      minimumBalance: 1000 )
         case .current:
             account = CurrentAccount (accountNumber: accountNumber, accountHolder: name, balance: initialDeposit, allowedOverdraft: 5000 )
         }
@@ -229,10 +274,13 @@ func printError(_ error: Error) {
         print("Error: Invalid amount!")
         case BankingError.insufficientBalance:
         print("Error: Insufficient balance!")
+        case BankingError.minimumBalanceNotMaintained:
+        print("Error: Minimum balance of Rs.1000 must be maintained")
         case BankingError.accountAlreadyExists:
         print("Error: Account already exists!")
         case BankingError.sameAccountTransfer:
         print("Error: Cannot transfer to the same account!")
+        
     default:
         print("Unexpected error!")
     }
