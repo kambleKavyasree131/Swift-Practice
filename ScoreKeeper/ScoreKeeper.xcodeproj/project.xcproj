@@ -11,20 +11,33 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "app1", "target-membership": [ "app1" ] },
     {
+      "kind": "folder",
+      "path": "ScoreKeeper",
+      "target-membership": [
+        "ScoreKeeper",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ScoreKeeper",
+          "exclusions": [
+            "Player.swift",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/app1.app", "id": "7E2D4CBA30D3A00B00E608A5", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/ScoreKeeper.app", "id": "7EFB5AEE30D2A96A0052D1EE", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "app1",
-      "id": "7E2D4CB930D3A00B00E608A5",
-      "product": "Products/app1.app",
+      "name": "ScoreKeeper",
+      "id": "7EFB5AED30D2A96A0052D1EE",
+      "product": "Products/ScoreKeeper.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -48,7 +61,7 @@
           "@executable_path/Frameworks",
         ],
         "MARKETING_VERSION": "1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "com.kavya.app1",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.kavya.ScoreKeeper",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
